@@ -17,6 +17,7 @@ siteLanguage({
   platform: ['بيئة عمل للذكاء الاصطناعي على Windows', 'AI workspace for Windows'],
   headline: ['من أول فكرة إلى آخر فحص.', 'From first idea to final check.'],
   intro: ['افتح مشروعك، صف ما تريد بناءه، وتابع تعديل الملفات وتشغيل الأوامر ومعاينة النتيجة في مساحة عمل واحدة.', 'Open a project, describe what you want to build, and follow file edits, commands, and previews in one workspace.'],
+  downloadPage: ['التحميل', 'Download'],
   download: ['تحميل لنظام Windows', 'Download for Windows'],
   example: ['مثال على سير العمل', 'Example workflow'],
   prompt: ['افحص المشروع، شغّل الاختبارات، ثم افتح المعاينة.', 'Inspect the project, run the tests, and open the preview.'],
