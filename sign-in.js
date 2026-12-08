@@ -12,7 +12,7 @@ const copy = {
   github: ['المتابعة مع GitHub', 'Continue with GitHub'],
   email: ['البريد الإلكتروني', 'Email address'],
   emailButton: ['أرسل رابط الدخول', 'Send sign-in link'],
-  welcome: ['100 كريدت ترحيبية للحسابات الجديدة المؤهلة عند إطلاق الخدمة.', '100 welcome credits for eligible new accounts at launch.'],
+  welcome: ['سيظهر الرصيد الترحيبي وشروطه عند تفعيل الخدمة.', 'Welcome credits and their terms will be shown when the service is enabled.'],
   loading: ['جارٍ التحقق من طرق الدخول…', 'Checking sign-in methods…'],
   unavailable: ['التسجيل قيد التجهيز. يمكنك تصفح الموقع والباقات.', 'Sign-in is being set up. You can browse the site and plans.'],
   providerUnavailable: ['بعض طرق الدخول قيد التجهيز.', 'Some sign-in methods are being set up.'],

@@ -40,6 +40,6 @@ siteLanguage({
   providers: ['مرونة في اختيار النموذج', 'Pick your model'],
   providersBody: ['اختر مدار عند توفره، أو أضف مزوّد النموذج الذي تستخدمه بمفتاحك.', 'Choose Madar when it becomes available, or connect your preferred provider with your own key.'],
   builtIn: ['مدار · النموذج المدمج', 'Madar · built-in model'],
-  welcomeTitle: ['ابدأ بـ100 كريدت ترحيبية', 'Start with 100 welcome credits'],
-  welcomeBody: ['عرض الإطلاق للحسابات الجديدة المؤهلة بعد التحقق. تابع حالة الاشتراكات في صفحة الباقات.', 'A launch offer for eligible, verified new accounts. Check the plans page for subscription availability.']
+  welcomeTitle: ['رصيد مدار عند تفعيل الخدمة', 'Madar credits when the service is available'],
+  welcomeBody: ['سيظهر الرصيد الترحيبي وشروطه عند تفعيل الخدمة. تابع حالة الباقات من صفحة الاشتراك.', 'Welcome credits and their terms will be shown when the service is enabled. Check subscription availability on the plans page.']
 })

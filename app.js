@@ -26,7 +26,8 @@ const copy = {
   reviewNote: ['يظهر الإجمالي النهائي والضرائب، إن وجدت، في Gumroad قبل تأكيد الدفع. يتجدد الاشتراك شهريًا ويمكن إيقاف التجديد من إيصال Gumroad.', 'Gumroad shows the final total and any taxes before payment. The plan renews monthly. Manage your renewal from your receipt.'],
   reviewBack: ['رجوع للباقات', 'Back to plans'],
   signInContinue: ['سجّل الدخول للمتابعة', 'Sign in to continue'],
-  checkoutFailed: ['تعذّر فتح الدفع. ابدأ مجددًا من تطبيق Pilot.', 'Checkout could not open. Start again from Pilot.'],
+  checkoutFailed: ['تعذّر فتح صفحة الدفع، ولم نتلقَّ تأكيد شراء. أعد المحاولة لاحقًا؛ وإذا كنت قد أكملت الدفع عبر Gumroad، فتحقّق من إيصالك قبل إعادة المحاولة.', 'We could not open checkout and received no purchase confirmation. Try again later; if you completed payment on Gumroad, check your receipt before retrying.'],
+  checkoutUnavailable: ['تظهر الباقة متاحة، لكن خدمة الدفع لم تتمكن من تجهيز صفحة Gumroad هذه المرة. لم تُفتح صفحة الدفع؛ أعد المحاولة لاحقًا.', 'The plan is listed as available, but checkout could not prepare a Gumroad page this time. No checkout page was opened; try again later.'],
   checkoutPending: ['جارٍ تجهيز صفحة الدفع…', 'Preparing checkout…'],
   retry: ['إعادة المحاولة', 'Try again'],
   month: ['/ شهريًا', '/ month'],
@@ -201,13 +202,13 @@ async function checkout(plan) {
       body: JSON.stringify({ plan, ticket }),
       signal: AbortSignal.timeout(8000)
     })
-    if (!response.ok) throw new Error('checkout')
+    if (!response.ok) throw new Error(response.status === 503 ? 'checkout_unavailable' : 'checkout')
     const url = new URL((await response.json()).url)
     if (url.protocol !== 'https:' || !/^[a-z0-9-]+[.]gumroad[.]com$/.test(url.hostname) ||
         url.port || url.username || url.password || !/^\/l\/[a-zA-Z0-9_-]+$/.test(url.pathname)) throw new Error('checkout')
     location.assign(url.href)
-  } catch {
-    reviewStatus.textContent = msg('checkoutFailed')
+  } catch (error) {
+    reviewStatus.textContent = msg(error instanceof Error && error.message === 'checkout_unavailable' ? 'checkoutUnavailable' : 'checkoutFailed')
   } finally {
     checkoutBusy = false
     pay.disabled = false
