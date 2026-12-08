@@ -215,9 +215,7 @@ async function init() {
   if (incomingError) {
     localStorage.removeItem(storeKey)
     announce('failed')
-    return
-  }
-  if (code) {
+  } else if (code) {
     try { await finishSignIn() } catch { announce('failed') }
     if (statusKey !== 'failed') return
     options.hidden = false
