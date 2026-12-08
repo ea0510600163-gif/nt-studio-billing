@@ -1,5 +1,13 @@
 import { siteLanguage } from './site-language.js'
 
+const query = new URLSearchParams(location.search)
+if (query.has('code') || query.has('error') || query.has('error_code')) {
+  const signIn = new URL('./sign-in.html', location.href)
+  signIn.search = location.search
+  signIn.hash = location.hash
+  location.replace(signIn.href)
+}
+
 const fragment = new URLSearchParams(location.hash.slice(1))
 if (location.hash === '#plans' || fragment.has('ticket')) {
   const plans = new URL('./plans.html', location.href)
