@@ -36,6 +36,7 @@ const fragment = new URLSearchParams(address.hash.slice(1))
 const challenge = fragment.get('challenge')
 const state = fragment.get('state')
 const desktop = /^[A-Za-z0-9_-]{43}$/.test(challenge ?? '') && /^[A-Za-z0-9_-]{24,128}$/.test(state ?? '') ? { challenge, state } : null
+const loopback = desktop && /^\d{2,5}$/.test(fragment.get('port') ?? '') ? fragment.get('port') : null
 const planQuery = address.searchParams.get('plan')
 const wantedPlan = /^(starter|plus|pro)$/.test(planQuery ?? '') ? planQuery : null
 const code = address.searchParams.get('code')
@@ -85,6 +86,7 @@ async function prepareFlow() {
   if (desktop) {
     pending.desktopState = desktop.state
     pending.challenge = desktop.challenge
+    if (loopback) pending.loopback = loopback
   } else {
     pending.verifier = base64url(crypto.getRandomValues(new Uint8Array(32)))
     pending.challenge = base64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pending.verifier))))
@@ -154,10 +156,13 @@ async function finishSignIn() {
   }
   options.hidden = true
   if (/^[A-Za-z0-9_-]{24,128}$/.test(pending.desktopState ?? '')) {
-    openStudio.href = 'nt-studio://account/sign-in?' + new URLSearchParams({ code, state: pending.desktopState })
+    const params = new URLSearchParams({ code, state: pending.desktopState })
+    const target = /^\d{2,5}$/.test(pending.loopback ?? '') ? 'http://127.0.0.1:' + pending.loopback + '/?' + params : 'nt-studio://account/sign-in?' + params
+    openStudio.href = target
     localStorage.removeItem(storeKey)
     actions.hidden = false
     announce('desktopReady')
+    if (target.startsWith('http://127.0.0.1:')) setTimeout(() => location.assign(target), 900)
     return
   }
   if (!/^[A-Za-z0-9_-]{43}$/.test(pending.verifier ?? '')) throw new Error('missing_verifier')
