@@ -47,7 +47,9 @@ const copy = {
   a3: ['من رابط إدارة الاشتراك الموجود في إيصال Gumroad: السعر وموعد التجديد ظاهران دائمًا قبل الدفع، وبدون أي التزام بعد الإلغاء.', 'From the manage-subscription link in your Gumroad receipt: price and renewal date are always shown before payment, with no commitment after you cancel.'],
   q4: ['دفعت ولم يظهر الرصيد، ماذا أفعل؟', 'I paid but credits are missing — what now?'],
   a4: ['أولًا تأكد أنك سجّلت الدخول بنفس بريد الشراء. ثم احتفظ بإيصال Gumroad وتواصل مع دعم البائع من صفحة المتجر عند الحاجة.', 'First make sure you are signed in with the same email used at checkout. Keep your Gumroad receipt and contact seller support from the store page if you still need help.'],
-  store: ['متجر Gumroad', 'Gumroad store']
+  store: ['متجر Gumroad', 'Gumroad store'],
+  bridgeReady: ['تم التعرف على حسابك من التطبيق ✓', 'Signed in from the app ✓'],
+  bridgeFailed: ['انتهت صلاحية رابط الدخول من التطبيق. سجّل الدخول من جديد للمتابعة.', 'This app link expired. Sign in again to continue.']
 }
 
 const descriptions = {
@@ -57,9 +59,12 @@ const descriptions = {
 }
 
 const hash = new URLSearchParams(location.hash.slice(1))
-const ticket = hash.get('ticket')
+let ticket = hash.get('ticket')
 const selectedPlan = hash.get('plan')
-if (ticket) history.replaceState(null, '', '#plans')
+const bridgeTicket = hash.get('bridge')
+let bridgeSession: string | undefined
+let bridgeEmail: string | null = null
+if (ticket || bridgeTicket) history.replaceState(null, '', '#plans')
 
 const catalog = document.getElementById('catalog')
 const status = document.getElementById('status')
@@ -145,6 +150,12 @@ function translate() {
     else link.searchParams.delete('lang')
     node.href = link.href
   })
+  const navAccount = document.querySelector('.nav-account')
+  if (navAccount && bridgeEmail) {
+    navAccount.textContent = bridgeEmail
+    navAccount.dataset.bridge = 'true'
+    navAccount.setAttribute('title', bridgeEmail)
+  }
   render()
 }
 
@@ -229,6 +240,63 @@ language.addEventListener('click', () => {
   history.replaceState(null, '', url)
   translate()
 })
+async function connectBridge(rawTicket) {
+  const exchange = await fetch(SUPABASE_URL + '/functions/v1/account-bridge', {
+    method: 'POST',
+    headers: { apikey: PUBLISHABLE_KEY, 'content-type': 'application/json' },
+    body: JSON.stringify({ action: 'exchange', ticket: rawTicket }),
+    signal: AbortSignal.timeout(10000)
+  })
+  if (!exchange.ok) throw new Error('bridge_exchange')
+  const exchanged = await exchange.json()
+  if (typeof exchanged?.token_hash !== 'string' || typeof exchanged?.email !== 'string') throw new Error('bridge_exchange')
+  const verify = await fetch(SUPABASE_URL + '/auth/v1/verify', {
+    method: 'POST',
+    headers: { apikey: PUBLISHABLE_KEY, 'content-type': 'application/json' },
+    body: JSON.stringify({ type: 'magiclink', token_hash: exchanged.token_hash }),
+    signal: AbortSignal.timeout(10000)
+  })
+  if (!verify.ok) throw new Error('bridge_verify')
+  const sessionData = await verify.json()
+  if (typeof sessionData.access_token !== 'string' || !sessionData.user?.email_confirmed_at) throw new Error('bridge_verify')
+  bridgeSession = sessionData.access_token
+  bridgeEmail = exchanged.email
+  const navAccount = document.querySelector('.nav-account')
+  if (navAccount) {
+    navAccount.textContent = bridgeEmail
+    navAccount.dataset.bridge = 'true'
+    navAccount.setAttribute('title', bridgeEmail)
+  }
+  announce('bridgeReady')
+}
+
+async function resumeBridgeCheckout() {
+  if (!bridgeSession || !selectedPlan || checkoutBusy) return
+  try {
+    const response = await fetch(SUPABASE_URL + '/rest/v1/rpc/create_billing_checkout', {
+      method: 'POST',
+      headers: { apikey: PUBLISHABLE_KEY, authorization: 'Bearer ' + bridgeSession, 'content-type': 'application/json' },
+      body: JSON.stringify({ p_plan: selectedPlan }),
+      signal: AbortSignal.timeout(10000)
+    })
+    const created = await response.json().catch(() => null)
+    if (!response.ok || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(created ?? '')) throw new Error('bridge_ticket')
+    ticket = created
+    const plan = plans.find((item) => item.id === selectedPlan)
+    if (plan) openReview(plan)
+  } catch {
+    announce('bridgeFailed')
+  }
+}
+
 retry.addEventListener('click', () => { void loadCatalog() })
 translate()
-void loadCatalog()
+void loadCatalog().then(async () => {
+  if (!bridgeTicket) return
+  try {
+    await connectBridge(bridgeTicket)
+    await resumeBridgeCheckout()
+  } catch {
+    announce('bridgeFailed')
+  }
+})

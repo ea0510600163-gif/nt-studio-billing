@@ -391,3 +391,4 @@ h1 {
 .feature-grid article:nth-child(6) { --reveal-delay: 270ms; }
 .footer { gap: var(--spacing-3); flex-wrap: wrap; }
 .ticker { direction: ltr; }
+.nav-account[data-bridge="true"] { max-inline-size: 13rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
