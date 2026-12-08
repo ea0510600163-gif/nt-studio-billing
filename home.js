@@ -1,5 +1,5 @@
-import { siteLanguage } from './site-language.js'
-import './effects.js'
+import { siteLanguage } from './site-language.js?v=2'
+import './effects.js?v=2'
 
 const query = new URLSearchParams(location.search)
 if (query.has('code') || query.has('error') || query.has('error_code')) {

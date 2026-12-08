@@ -1,5 +1,5 @@
-import { siteLanguage } from './site-language.js'
-import './effects.js'
+import { siteLanguage } from './site-language.js?v=2'
+import './effects.js?v=2'
 
 siteLanguage({
   title: ['تحميل Pilot لنظام Windows', 'Download Pilot for Windows'],

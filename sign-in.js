@@ -1,6 +1,6 @@
-import { AUTH_ENABLED, SUPABASE_URL, PUBLISHABLE_KEY } from './config.js'
-import './effects.js'
-import { siteLanguage } from './site-language.js'
+import { AUTH_ENABLED, SUPABASE_URL, PUBLISHABLE_KEY } from './config.js?v=2'
+import './effects.js?v=2'
+import { siteLanguage } from './site-language.js?v=2'
 
 const copy = {
   title: ['تسجيل الدخول — Pilot', 'Sign in — Pilot'],

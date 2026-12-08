@@ -1,5 +1,5 @@
-import { SUPABASE_URL, PUBLISHABLE_KEY } from './config.js'
-import './effects.js'
+import { SUPABASE_URL, PUBLISHABLE_KEY } from './config.js?v=2'
+import './effects.js?v=2'
 
 const copy = {
   nav: ['التنقل الرئيسي', 'Main navigation'],
@@ -75,7 +75,7 @@ const dialog = document.getElementById('review')
 const pay = document.getElementById('go-pay')
 const reviewStatus = document.getElementById('review-status')
 
-const choose = (pair) => pair[lang === 'ar' ? 0 : 1]
+const choose = (pair) => (pair ? pair[lang === 'ar' ? 0 : 1] : '')
 const msg = (key) => choose(copy[key])
 const localNumber = (value) => new Intl.NumberFormat(lang === 'ar' ? 'ar-SA' : 'en-US').format(value)
 const price = (amount) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount / 100)
