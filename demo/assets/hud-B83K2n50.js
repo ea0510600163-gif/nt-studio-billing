@@ -1,6 +1,13 @@
 import { r as reactExports, j as jsxRuntimeExports, c as clientExports } from "./vendor-react-DK49IUex.js";
-import { t as toolMeta, r as robotPose, s as statusMeta, R as ROBOT_POSE_IMAGES, a as ROBOT_DIRECTIONAL, L } from "./styles-MvqE5MKy.js";
+import { t as toolMeta, r as robotPose, s as statusMeta, R as ROBOT_POSE_IMAGES, a as ROBOT_DIRECTIONAL, L } from "./styles-C2kiv-Xr.js";
 import { P as Play, a as Pause, B as Bot, H as Hand, M as Maximize2, S as Square, E as EyeOff, b as Power, c as Settings, C as ChevronUp, d as ChevronDown, e as Send } from "./vendor-icons-BX-llzqB.js";
+const tips = {
+  pointer: { x: 42, y: -2 },
+  pen: { x: 41, y: 48 }
+};
+function robotContact(pose) {
+  return Object.hasOwn(tips, pose) ? tips[pose] : void 0;
+}
 const hud = window.nt.hud;
 const LIMIT = 96;
 function chime(question) {
@@ -100,7 +107,7 @@ function applyMotion(motion) {
   root.style.setProperty("--pet-lean", motion.lean + "deg");
   root.style.setProperty("--pet-speed", String(motion.speed));
   root.style.setProperty("--pet-look-x", String(motion.look.x));
-  root.style.setProperty("--pet-face", motion.look.x < 0 ? "-1" : "1");
+  root.style.setProperty("--pet-face", String(motion.face ?? (motion.look.x < 0 ? -1 : 1)));
 }
 function HudOverlay() {
   const [payload, setPayload] = reactExports.useState(null);
@@ -180,6 +187,11 @@ function HudOverlay() {
     if (signal && lastSignal.current !== signal) chime(!!payload?.askId);
     lastSignal.current = signal;
   }, [signal, payload?.askId]);
+  reactExports.useEffect(() => {
+    if (!touch) return;
+    const timer = window.setTimeout(() => setTouch(null), 550);
+    return () => window.clearTimeout(timer);
+  }, [touch]);
   if (!payload) return null;
   const { lang, status, action, expanded, askId } = payload;
   const t = (ar, en) => L(lang, ar, en);
@@ -187,11 +199,12 @@ function HudOverlay() {
   const desktopTool = ["computer", "progress"].includes(payload.tool) || !payload.tool;
   const pose = payload.enter ? "hero" : robotPose({
     status,
-    actionKind: desktopTool ? action?.kind : void 0,
+    actionKind: desktopTool ? action?.kind : payload.tool,
     actionPose: desktopTool ? action?.pose : void 0,
     toolCat: meta?.cat
   });
   const statusLabel = statusMeta(status, lang).label;
+  const contact = robotContact(pose);
   const text = payload.message || (meta && !desktopTool ? meta.label : payload.activity || payload.thought || statusLabel);
   const paused = status === "paused";
   const takeover = status === "takeover";
@@ -276,10 +289,11 @@ function HudOverlay() {
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pet-aura" }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pet-reticle" }),
             action && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pet-pulse" }, action.id ?? `${action.kind}|${action.pose}`),
-            touch && /* @__PURE__ */ jsxRuntimeExports.jsx(
+            touch && contact && /* @__PURE__ */ jsxRuntimeExports.jsx(
               "span",
               {
                 className: "pet-touch",
+                style: { "--tip-x": contact.x + "px", "--tip-y": contact.y + "px" },
                 "data-verified": touch.verified === false ? "false" : touch.verified ? "true" : void 0,
                 onAnimationEnd: () => setTouch(null)
               },
@@ -287,7 +301,7 @@ function HudOverlay() {
             ),
             pose === "camera" && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pet-flash" }, `flash|${action?.kind}|${action?.pose}`),
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pet-underglow" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pet-sprite-wrap", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pet-tilt", children: /* @__PURE__ */ jsxRuntimeExports.jsx("img", { className: "pet-sprite", "data-directional": ROBOT_DIRECTIONAL.has(pose), draggable: false, alt: "", src: ROBOT_POSE_IMAGES[pose] }) }) })
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pet-sprite-wrap", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pet-tilt", children: /* @__PURE__ */ jsxRuntimeExports.jsx("img", { className: "pet-sprite", "data-directional": ROBOT_DIRECTIONAL.has(pose), draggable: false, alt: "", src: ROBOT_POSE_IMAGES[pose] }, pose) }) })
           ]
         }
       )

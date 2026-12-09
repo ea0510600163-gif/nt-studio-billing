@@ -1,6 +1,6 @@
 const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./vendor-highlight-DYIHA3-D.js","./vendor-react-DK49IUex.js"])))=>i.map(i=>d[i]);
 import { R as React, r as reactExports, j as jsxRuntimeExports, c as clientExports } from "./vendor-react-DK49IUex.js";
-import { i as isEnglish, b as LANG_KEY, c as storedLang, L, t as toolMeta, C as CATS, p as parseSearchSources, s as statusMeta, r as robotPose, f as formatElapsed, R as ROBOT_POSE_IMAGES } from "./styles-MvqE5MKy.js";
+import { i as isEnglish, b as LANG_KEY, c as storedLang, L, t as toolMeta, C as CATS, p as parseSearchSources, s as statusMeta, r as robotPose, f as formatElapsed, R as ROBOT_POSE_IMAGES } from "./styles-C2kiv-Xr.js";
 import { f as Minus, X, L as LoaderCircle, g as Sparkles, d as ChevronDown, T as TriangleAlert, h as ShieldCheck, i as ShieldOff, j as ListChecks, k as Circle, l as Check, F as FolderKanban, m as Search, n as Plus, R as RotateCcw, o as FolderOpen, p as FileText, q as SquareTerminal, W as WandSparkles, I as ImagePlus, r as FilePlus2, s as FolderPlus, t as ChevronLeft, u as Plug, U as Upload, v as Settings2, S as Square, w as SendHorizontal, x as Brain, Z as Zap, y as Compass, z as CodeXml, A as Copy, D as CircleAlert, G as Info, J as RefreshCw, B as Bot, K as PanelLeftClose, N as PanelLeftOpen, O as MessageSquarePlus, Q as Layers, V as ArrowDown, Y as CircleStop, _ as OctagonX, $ as MessageSquare, c as Settings, a0 as Sun, a1 as Moon, a2 as MonitorPlay, a3 as ScrollText, a4 as Unplug, a5 as ShieldAlert, a6 as Trash2, a7 as Cpu, a8 as ExternalLink, a9 as Laptop, aa as Link2, ab as Boxes, ac as Pencil, ad as Eye, ae as FilePen, af as Wallet, ag as KeyRound, ah as Palette, ai as Monitor, aj as Languages, ak as Gauge, al as CreditCard, am as ChevronRight, an as File, ao as Folder, ap as CircleCheck, aq as Crosshair, P as Play, a as Pause, H as Hand, ar as Minimize2, as as Activity, at as Smartphone, au as Tablet, av as LogOut, aw as LayoutPanelLeft, ax as PanelLeft, ay as History } from "./vendor-icons-BX-llzqB.js";
 import { x as xtermExports, a as addonFitExports } from "./vendor-xterm-CW3VPUu9.js";
 const createStoreImpl = (createState) => {
@@ -5132,6 +5132,16 @@ const PRESETS = [
     ]
   },
   {
+    name: "Meta",
+    baseUrl: "https://api.meta.ai/v1",
+    apiStyle: "openai",
+    keyUrl: "https://dev.meta.ai/api/auth/login",
+    docsUrl: "https://dev.meta.ai/docs/authentication",
+    models: [
+      m("muse-ember-1.1", 1048576, 524288, { vision: true, cost: { input: 0.07, output: 0.35, cacheRead: 2e-3 } })
+    ]
+  },
+  {
     name: "OpenRouter",
     baseUrl: "https://openrouter.ai/api/v1",
     apiStyle: "openai",
@@ -7305,6 +7315,8 @@ function AgentConsole() {
                   }
                 ),
                 /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "truncate text-ink/90", children: act.detail || act.text || act.kind }),
+                act.usesSystemCursor && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "mono rounded px-1.5 py-0.5 text-[10px] font-semibold text-coral", title: lang === "ar" ? "استخدم مؤشر النظام" : "Used the system cursor", children: lang === "ar" ? "مؤشر النظام" : "System cursor" }),
+                !act.usesSystemCursor && (act.method === "uia-invoke" || act.method === "uia-set-value") && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "mono rounded px-1.5 py-0.5 text-[10px] font-semibold text-jade", title: lang === "ar" ? "تنفيذ مباشر دون مؤشر النظام" : "Direct without the system cursor", children: lang === "ar" ? "مباشر" : "Direct" }),
                 act.hitRole && /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "mono truncate rounded border border-hair bg-surface px-1.5 py-0.5 text-[10px] text-mute", children: [
                   act.hitRole,
                   act.hitName ? `: ${act.hitName}` : ""
@@ -7700,6 +7712,7 @@ function AccountChip() {
   const [walletError, setWalletError] = reactExports.useState(false);
   const [signingOut, setSigningOut] = reactExports.useState(false);
   const openSettingsTab = useStore((s) => s.openSettingsTab);
+  const notify = useStore((s) => s.notify);
   const signOut = async () => {
     setSigningOut(true);
     try {
@@ -7708,6 +7721,12 @@ function AccountChip() {
       setSigningOut(false);
     }
   };
+  reactExports.useEffect(() => {
+    const offWelcome = window.nt.on("account:welcome-granted", (event) => {
+      notify(lang === "ar" ? `حصلت على ${event.credits.toLocaleString("ar")} كريديت مجاناً لبدء التجربة` : `You received ${event.credits.toLocaleString()} free credits to get started`, "info");
+    });
+    return offWelcome;
+  }, [lang, notify]);
   reactExports.useEffect(() => {
     let active = true;
     const load = async () => {

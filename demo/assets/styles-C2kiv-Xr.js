@@ -40,18 +40,22 @@ function isEnglish() {
 function L(lang, ar, en) {
   return lang === "ar" ? ar : en;
 }
-const heroImg = "" + new URL("hero-Ci3o3lLe.png", import.meta.url).href;
-const cameraImg = "" + new URL("camera-DVUjwv42.png", import.meta.url).href;
-const pointerImg = "" + new URL("pointer-Cz5lyo-u.png", import.meta.url).href;
-const penImg = "" + new URL("pen-CM9rwfwH.png", import.meta.url).href;
-const keyboardImg = "" + new URL("keyboard-B0E1Huql.png", import.meta.url).href;
-const searchImg = "" + new URL("search-B9cu3zg5.png", import.meta.url).href;
-const thinkingImg = "" + new URL("thinking-CCOMSjVG.png", import.meta.url).href;
-const monitorImg = "" + new URL("monitor-DFyknk_0.png", import.meta.url).href;
-const globeImg = "" + new URL("globe-DqAb-WxU.png", import.meta.url).href;
-const folderImg = "" + new URL("folder-CsHU8zR8.png", import.meta.url).href;
-const checklistImg = "" + new URL("checklist-Surj0wJQ.png", import.meta.url).href;
-const wrenchImg = "" + new URL("wrench-IwBPtclX.png", import.meta.url).href;
+const heroImg = "" + new URL("hero-B2Pq0Erk.png", import.meta.url).href;
+const cameraImg = "" + new URL("camera-BOiSqLkG.png", import.meta.url).href;
+const pointerImg = "" + new URL("pointer-CmHjNGCL.png", import.meta.url).href;
+const penImg = "" + new URL("pen-UwBMrouz.png", import.meta.url).href;
+const keyboardImg = "" + new URL("keyboard-3MiRjx4u.png", import.meta.url).href;
+const searchImg = "" + new URL("search-HUKXnkij.png", import.meta.url).href;
+const thinkingImg = "" + new URL("thinking-BCY3aeRV.png", import.meta.url).href;
+const monitorImg = "" + new URL("monitor-B4gykqXU.png", import.meta.url).href;
+const globeImg = "" + new URL("globe-hJ-V_2yP.png", import.meta.url).href;
+const folderImg = "" + new URL("folder-0ECMsHnk.png", import.meta.url).href;
+const checklistImg = "" + new URL("checklist-NYUeZuay.png", import.meta.url).href;
+const wrenchImg = "" + new URL("wrench-D6BRASY2.png", import.meta.url).href;
+const scrollImg = "" + new URL("scroll-ByYTtRlo.png", import.meta.url).href;
+const terminalImg = "" + new URL("terminal-DXVr8zOY.png", import.meta.url).href;
+const pauseImg = "" + new URL("pause-DGbWohPP.png", import.meta.url).href;
+const doneImg = "" + new URL("done-D6oc_rDO.png", import.meta.url).href;
 const ROBOT_POSE_IMAGES = {
   hero: heroImg,
   camera: cameraImg,
@@ -64,7 +68,11 @@ const ROBOT_POSE_IMAGES = {
   globe: globeImg,
   folder: folderImg,
   checklist: checklistImg,
-  wrench: wrenchImg
+  wrench: wrenchImg,
+  scroll: scrollImg,
+  terminal: terminalImg,
+  pause: pauseImg,
+  done: doneImg
 };
 const ROBOT_ACTION_POSE = {
   screenshot: "camera",
@@ -85,7 +93,7 @@ const ROBOT_ACTION_POSE = {
   drag: "pen",
   left_mouse_down: "pen",
   left_mouse_up: "pen",
-  scroll: "hero",
+  scroll: "scroll",
   type: "keyboard",
   key: "keyboard",
   hold_key: "keyboard",
@@ -96,13 +104,25 @@ const ROBOT_ACTION_POSE = {
   open_url: "globe",
   focus_window: "monitor",
   list_windows: "search",
-  restore_studio: "hero"
+  restore_studio: "hero",
+  browser_click: "pointer",
+  browser_type: "keyboard",
+  browser_press: "keyboard",
+  browser_scroll: "scroll",
+  browser_snapshot: "monitor",
+  browser_screenshot: "camera",
+  browser_console: "terminal",
+  browser_eval: "terminal",
+  browser_wait: "thinking",
+  browser_upload: "folder",
+  browser_audit: "search",
+  visual_check: "camera"
 };
 const ROBOT_CAT_POSE = {
   read: "search",
   edit: "pen",
   search: "search",
-  shell: "wrench",
+  shell: "terminal",
   preview: "globe",
   web: "globe",
   plan: "checklist",
@@ -115,9 +135,9 @@ const ROBOT_CAT_POSE = {
 };
 const ROBOT_DIRECTIONAL = /* @__PURE__ */ new Set(["pointer", "pen", "thinking", "monitor", "folder"]);
 function robotPose(input) {
-  if (input.status === "idle" || input.status === "done" || input.status === "error" || input.status === "paused" || input.status === "takeover") {
-    return "hero";
-  }
+  if (input.status === "done") return "done";
+  if (input.status === "paused" || input.status === "takeover") return "pause";
+  if (input.status === "idle" || input.status === "error") return "hero";
   const byAction = input.actionKind ? ROBOT_ACTION_POSE[input.actionKind] : void 0;
   if (input.status === "acting") {
     if (input.actionPose && Object.hasOwn(ROBOT_POSE_IMAGES, input.actionPose)) return input.actionPose;

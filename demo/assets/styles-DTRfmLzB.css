@@ -6680,7 +6680,7 @@ html:has(.hud-body), .hud-body {
 }
 
 .pet-toggle {
-  inset: var(--sp-5) var(--sp-3) var(--sp-1);
+  inset: var(--sp-3);
   cursor: grab;
   touch-action: none;
   pointer-events: auto;
@@ -6723,6 +6723,22 @@ html:has(.hud-body), .hud-body {
 
 .pet-sprite[data-directional="true"] {
   scale: var(--pet-face, 1) 1;
+}
+
+.desktop-pet:not([data-pose="pointer"]):not([data-pose="pen"]) .pet-sprite {
+  animation: pet-equip var(--dur-2) var(--ease-out) both;
+}
+
+@keyframes pet-equip {
+  from {
+    opacity: .78;
+    translate: 0 var(--sp-1);
+  }
+
+  to {
+    opacity: 1;
+    translate: 0;
+  }
 }
 
 .pet-underglow {
@@ -6928,6 +6944,8 @@ html:has(.hud-body), .hud-body {
 }
 
 .pet-touch {
+  top: calc(50% + var(--tip-y));
+  left: calc(50% + var(--tip-x) * var(--pet-face, 1));
   border: 2px solid var(--pet-trim);
   border-radius: var(--r-full);
   pointer-events: none;
@@ -6942,17 +6960,7 @@ html:has(.hud-body), .hud-body {
   border-color: var(--color-coral);
 }
 
-.desktop-pet[data-pose="pointer"] .pet-touch {
-  top: calc(50% + 6px);
-  left: calc(50% + (25px * var(--pet-face, 1)));
-}
-
-.desktop-pet[data-pose="pen"] .pet-touch {
-  top: calc(50% + 50px);
-  left: calc(50% + (-16px * var(--pet-face, 1)));
-}
-
-.desktop-pet[data-status="acting"][data-pose="pointer"] .pet-tilt, .desktop-pet[data-status="acting"][data-pose="pen"] .pet-tilt {
+.desktop-pet[data-pose="pointer"] .pet-sprite, .desktop-pet[data-pose="pen"] .pet-sprite, .desktop-pet[data-status="acting"][data-pose="pointer"] .pet-tilt, .desktop-pet[data-status="acting"][data-pose="pen"] .pet-tilt {
   transform: none;
 }
 
@@ -7215,7 +7223,7 @@ html:has(.hud-body), .hud-body {
   animation: 3s ease-in-out infinite pet-inspect;
 }
 
-.desktop-pet[data-status="acting"][data-pose="pen"] .pet-sprite-wrap, .desktop-pet[data-status="acting"][data-pose="keyboard"] .pet-sprite-wrap {
+.desktop-pet[data-status="acting"][data-pose="terminal"] .pet-sprite-wrap, .desktop-pet[data-status="acting"][data-pose="keyboard"] .pet-sprite-wrap {
   animation: .82s ease-in-out infinite pet-work;
 }
 
@@ -7252,28 +7260,19 @@ html:has(.hud-body), .hud-body {
 @keyframes pet-enter {
   0% {
     opacity: 0;
-    transform: scale(.42) rotate(42deg);
+    transform: scale(.9) rotate(-8deg);
   }
 
-  18% {
+  22% {
     opacity: 1;
-    transform: scale(.85) rotate(-14deg);
   }
 
-  44% {
-    transform: translateY(-7px) rotate(-195deg) scale(.96);
-  }
-
-  62% {
-    transform: rotate(-376deg) scale(1.05);
-  }
-
-  80% {
-    transform: rotate(-345deg) scale(.95);
+  70% {
+    transform: scale(1.02) rotate(2deg);
   }
 
   100% {
-    transform: rotate(-360deg);
+    transform: none;
   }
 }
 
