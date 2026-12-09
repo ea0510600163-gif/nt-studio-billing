@@ -62,8 +62,8 @@ const hash = new URLSearchParams(location.hash.slice(1))
 let ticket = hash.get('ticket')
 const selectedPlan = hash.get('plan')
 const bridgeTicket = hash.get('bridge')
-let bridgeSession: string | undefined
-let bridgeEmail: string | null = null
+let bridgeSession
+let bridgeEmail = null
 if (ticket || bridgeTicket) history.replaceState(null, '', '#plans')
 
 const catalog = document.getElementById('catalog')
