@@ -94,7 +94,7 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
 
 /* ── Header ─────────────────────────────────────────────── */
 .bar {
-  display: flex; gap: var(--s4); align-items: center; min-height: 4.5rem;
+  display: flex; gap: var(--s4); align-items: center; min-height: 4rem;
   border-block-end: 1px solid var(--line-soft);
   position: sticky; top: 0; z-index: 50;
   background: color-mix(in srgb, var(--bg) 84%, transparent);
@@ -132,13 +132,13 @@ nav a:hover::after { transform: scaleX(1); }
 
 /* ── Type & shared ──────────────────────────────────────── */
 h1, h2, h3 { font-weight: 700; color: var(--ink); }
-h1 { font-size: clamp(2.1rem, 4.4vw, 3.9rem); line-height: 1.3; letter-spacing: -.03em; text-wrap: balance; }
-h2 { font-size: clamp(1.5rem, 2.6vw, 2.25rem); line-height: 1.45; }
-h3 { font-size: 1.12rem; line-height: 1.55; }
+h1 { font-size: clamp(1.85rem, 3.3vw, 2.9rem); line-height: 1.32; letter-spacing: -.025em; text-wrap: balance; }
+h2 { font-size: clamp(1.32rem, 2vw, 1.8rem); line-height: 1.45; }
+h3 { font-size: 1.05rem; line-height: 1.55; }
 [lang="ar"] h1, [lang="ar"] h2 { font-family: Kufi, Plex, sans-serif; }
-[lang="ar"] h1 { font-size: clamp(1.85rem, 3.6vw, 3.35rem); line-height: 1.6; letter-spacing: 0; }
-[lang="ar"] h2 { font-size: clamp(1.35rem, 2.3vw, 2rem); line-height: 1.65; }
-.lede { color: var(--mute); font-size: 1.12rem; line-height: 1.85; max-inline-size: 36rem; }
+[lang="ar"] h1 { font-size: clamp(1.65rem, 2.8vw, 2.5rem); line-height: 1.55; letter-spacing: 0; }
+[lang="ar"] h2 { font-size: clamp(1.22rem, 1.9vw, 1.68rem); line-height: 1.6; }
+.lede { color: var(--mute); font-size: 1.02rem; line-height: 1.8; max-inline-size: 35rem; }
 .model {
   display: inline-flex; align-items: center; gap: .5rem; justify-self: start;
   border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
@@ -153,9 +153,9 @@ h3 { font-size: 1.12rem; line-height: 1.55; }
 .site-actions { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
 .button {
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-  min-block-size: 3rem; padding: var(--s1) var(--s4);
+  min-block-size: 2.75rem; padding: var(--s1) var(--s3);
   border: 1px solid transparent; border-radius: .75rem;
-  font-weight: 700; font-size: .98rem; cursor: pointer; text-align: center;
+  font-weight: 700; font-size: .95rem; cursor: pointer; text-align: center;
   transition: background var(--ease), border-color var(--ease), color var(--ease), transform var(--ease);
 }
 .button:not(:disabled):hover { transform: translateY(-1px); }
@@ -168,11 +168,11 @@ h3 { font-size: 1.12rem; line-height: 1.55; }
 /* ── Hero ───────────────────────────────────────────────── */
 .hero {
   display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  align-items: center; gap: clamp(2rem, 5vw, 4.5rem);
-  padding-block: clamp(3rem, 7vw, 5.5rem);
+  align-items: center; gap: clamp(1.75rem, 4vw, 3.25rem);
+  padding-block: clamp(2.25rem, 5vw, 3.75rem);
 }
-.hero-copy { display: grid; gap: var(--s4); justify-items: start; }
-.home-hero { min-block-size: 30rem; }
+.hero-copy { display: grid; gap: var(--s3); justify-items: start; }
+.home-hero { min-block-size: 0; }
 
 /* ── Agent demo window ──────────────────────────────────── */
 .agent-stage { position: relative; }
@@ -206,7 +206,7 @@ h3 { font-size: 1.12rem; line-height: 1.55; }
 }
 .agent-task-label { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
 .agent-task p { font-size: .93rem; }
-.agent-log { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; min-block-size: 13.5rem; align-content: start; }
+.agent-log { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; min-block-size: 11rem; align-content: start; }
 .agent-log li {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .6rem;
   padding: .5rem .65rem; border-radius: var(--r-sm); border: 1px solid transparent;
@@ -238,11 +238,11 @@ h3 { font-size: 1.12rem; line-height: 1.55; }
 .agent-foot-bar span:first-child { font-family: var(--mono); direction: ltr; }
 
 /* ── Features ───────────────────────────────────────────── */
-.features { margin-block-end: var(--s7); }
+.features { margin-block-end: var(--s6); }
 .feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); }
 .feature-grid article {
   position: relative; overflow: hidden; display: grid; align-content: start; gap: var(--s2);
-  padding: var(--s4); background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--r);
+  padding: var(--s3); background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--r);
   transition: transform .25s ease, border-color .25s ease;
 }
 .feature-grid article::before {
@@ -268,12 +268,12 @@ h3 { font-size: 1.12rem; line-height: 1.55; }
 /* ── Light welcome panel ────────────────────────────────── */
 .welcome-panel {
   display: grid; grid-template-columns: 1.05fr 1fr; align-items: stretch;
-  border-radius: 1.25rem; overflow: hidden; margin-block-end: var(--s7);
+  border-radius: 1.25rem; overflow: hidden; margin-block-end: var(--s6);
   background: var(--l-bg); color: var(--l-ink);
   border: 1px solid var(--l-hair);
 }
 .welcome-panel > img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.welcome-copy { display: grid; gap: var(--s3); align-content: center; justify-items: start; padding: clamp(1.75rem, 4vw, 3rem); }
+.welcome-copy { display: grid; gap: var(--s3); align-content: center; justify-items: start; padding: clamp(1.5rem, 3.5vw, 2.5rem); }
 .welcome-copy .model { border-color: var(--l-hair); background: var(--l-surface); color: var(--l-mute); }
 .welcome-copy .model::before { background: var(--l-brass); }
 .welcome-copy h2 { color: var(--l-ink); }
@@ -284,7 +284,7 @@ h3 { font-size: 1.12rem; line-height: 1.55; }
 /* ── Final CTA & footer ─────────────────────────────────── */
 .final-cta {
   display: grid; justify-items: center; gap: var(--s3); text-align: center;
-  padding: clamp(2.5rem, 6vw, 4rem) var(--s4); margin-block-end: var(--s7);
+  padding: clamp(2rem, 4.5vw, 3rem) var(--s4); margin-block-end: var(--s6);
   border: 1px solid var(--line-soft); border-radius: 1.25rem; background: var(--surface);
 }
 .final-cta p { color: var(--mute); max-inline-size: 36rem; }
@@ -303,7 +303,7 @@ h3 { font-size: 1.12rem; line-height: 1.55; }
 .plan-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); }
 .plan {
   position: relative; overflow: hidden; display: flex; flex-direction: column; gap: var(--s2);
-  padding: var(--s4); background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--r);
+  padding: var(--s3); background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--r);
   transition: transform .25s ease, border-color .25s ease;
   animation: planIn .6s cubic-bezier(.2, .7, .3, 1) both;
 }
@@ -326,7 +326,7 @@ h3 { font-size: 1.12rem; line-height: 1.55; }
   padding: .18rem .6rem; border-radius: 999px; font-size: .78rem; font-weight: 700;
 }
 .price { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1); color: var(--mute); }
-.price b { font-size: clamp(2rem, 3.2vw, 2.75rem); color: var(--ink); letter-spacing: -.05em; line-height: 1.15; }
+.price b { font-size: clamp(1.8rem, 2.8vw, 2.3rem); color: var(--ink); letter-spacing: -.05em; line-height: 1.15; }
 .plan-desc { color: var(--mute); min-block-size: 2.9rem; font-size: .95rem; }
 .allotment { border-block-start: 1px solid var(--line-soft); padding-block-start: var(--s3); margin-block-start: auto; color: var(--mute); }
 .allotment strong { color: var(--ink); font-size: 1.05rem; }
@@ -352,7 +352,7 @@ h3 { font-size: 1.12rem; line-height: 1.55; }
 .wallet-body { padding-block-start: var(--s4); }
 .wallet-label, .wallet-note { display: block; color: var(--mute); font-size: .9rem; }
 .wallet-amount {
-  display: inline-block; font-size: clamp(3.25rem, 6vw, 5rem); font-weight: 700;
+  display: inline-block; font-size: clamp(2.5rem, 4.5vw, 3.5rem); font-weight: 700;
   line-height: 1.15; letter-spacing: -.06em; color: var(--ink); font-family: var(--mono);
 }
 .wallet-unit { margin-inline-start: var(--s1); color: var(--mute); }
@@ -362,7 +362,7 @@ h3 { font-size: 1.12rem; line-height: 1.55; }
 .wallet-trace i:nth-child(n+11) { opacity: .25; }
 
 /* ── FAQ ────────────────────────────────────────────────── */
-.questions { display: grid; grid-template-columns: minmax(12rem, .75fr) minmax(0, 1.25fr); gap: var(--s5); padding-block: var(--s7); }
+.questions { display: grid; grid-template-columns: minmax(12rem, .75fr) minmax(0, 1.25fr); gap: var(--s5); padding-block: var(--s6); }
 .questions details { border-block-start: 1px solid var(--line-soft); padding-block: var(--s3); }
 .questions details:last-child { border-block-end: 1px solid var(--line-soft); }
 .questions summary { cursor: pointer; font-weight: 700; }
@@ -376,7 +376,7 @@ h3 { font-size: 1.12rem; line-height: 1.55; }
   box-shadow: 0 2.5rem 6rem rgba(0, 0, 0, .6);
 }
 .checkout-dialog::backdrop { background: rgba(10, 10, 10, .7); backdrop-filter: blur(6px); }
-.review-cover { display: block; width: 100%; height: 11rem; object-fit: cover; }
+.review-cover { display: block; width: 100%; height: 9rem; object-fit: cover; }
 .review-body { display: grid; padding: var(--s4); gap: var(--s2); }
 .review-body .checkout-note { display: block; margin-block-start: 0; }
 .review-details { display: grid; gap: var(--s1); padding-block: var(--s2); margin: 0; border-block: 1px solid var(--line-soft); }
@@ -390,7 +390,7 @@ h3 { font-size: 1.12rem; line-height: 1.55; }
   border: 1px solid var(--line-soft); border-radius: var(--r);
   box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, .4);
 }
-.workflow-cover { display: block; width: 100%; height: 13rem; object-fit: cover; }
+.workflow-cover { display: block; width: 100%; height: 10rem; object-fit: cover; }
 .workflow-head {
   display: flex; gap: var(--s2); align-items: center; justify-content: space-between;
   padding: var(--s3) var(--s4); border-block-end: 1px solid var(--line-soft);
@@ -401,11 +401,12 @@ h3 { font-size: 1.12rem; line-height: 1.55; }
 /* ── Sign-in ────────────────────────────────────────────── */
 .auth-page {
   display: grid; justify-items: center; align-items: start;
-  min-height: 72vh; padding-block: clamp(2.5rem, 7vw, 4.5rem);
+  min-height: 62vh; padding-block: clamp(2rem, 5vw, 3.25rem);
 }
+.auth-card h1 { font-size: clamp(1.5rem, 3vw, 2rem); }
 .auth-card {
-  display: grid; gap: var(--s3); width: min(28rem, 100%);
-  padding: clamp(1.5rem, 4vw, 2.25rem);
+  display: grid; gap: var(--s3); width: min(26rem, 100%);
+  padding: clamp(1.25rem, 3vw, 1.75rem);
   border: 1px solid var(--line-soft); border-radius: 1.25rem; background: var(--surface);
   box-shadow: 0 1.75rem 4.5rem rgba(0, 0, 0, .4);
 }

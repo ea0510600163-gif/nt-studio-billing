@@ -44,27 +44,37 @@ const lastEmail = () => {
   try { return localStorage.getItem(LAST_EMAIL_KEY) } catch { return null }
 }
 
+function clearSessionIfUnchanged(saved) {
+  const current = readSession()
+  if (current && current.refresh_token !== saved.refresh_token) return current?.access_token ?? null
+  try { localStorage.removeItem(SESSION_KEY) } catch {}
+  return null
+}
+
 async function ensureToken() {
   const saved = readSession()
   if (!saved?.access_token) return null
   if (Number(saved.expires_at) * 1000 > Date.now() + 60000) return saved.access_token
   if (!saved.refresh_token) return null
+  let response
   try {
-    const response = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', {
+    response = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', {
       method: 'POST',
       headers: { apikey: PUBLISHABLE_KEY, 'content-type': 'application/json' },
       body: JSON.stringify({ refresh_token: saved.refresh_token }),
       signal: AbortSignal.timeout(15000)
     })
-    if (!response.ok) throw new Error('refresh_failed')
-    const next = await response.json()
-    if (!next.access_token) throw new Error('refresh_failed')
-    writeJSON(SESSION_KEY, { access_token: next.access_token, refresh_token: next.refresh_token, expires_at: next.expires_at, email: next.user?.email ?? saved.email })
-    return next.access_token
   } catch {
-    try { localStorage.removeItem(SESSION_KEY) } catch {}
-    return null
+    return saved.access_token
   }
+  if (!response.ok) {
+    if (response.status === 400 || response.status === 401) return clearSessionIfUnchanged(saved)
+    return saved.access_token
+  }
+  const next = await response.json().catch(() => null)
+  if (!next?.access_token || !next?.refresh_token) return saved.access_token
+  writeJSON(SESSION_KEY, { access_token: next.access_token, refresh_token: next.refresh_token, expires_at: next.expires_at, email: next.user?.email ?? saved.email })
+  return next.access_token
 }
 
 async function authedFetch(path, token, body) {

@@ -270,31 +270,41 @@ function readBrowserSession() {
   }
 }
 
+function clearSessionIfUnchanged(saved) {
+  const current = readBrowserSession()
+  if (current && current.refresh_token !== saved.refresh_token) return current
+  try { localStorage.removeItem('nt.browser-session') } catch {}
+  return null
+}
+
 async function restoreSession() {
   const saved = readBrowserSession()
   if (!saved) return null
   if (Number(saved.expires_at) * 1000 > Date.now() + 60000) return saved
   if (typeof saved.refresh_token !== 'string' || !saved.refresh_token) return null
+  let response
   try {
-    const response = await authFetch('token?grant_type=refresh_token', {
+    response = await authFetch('token?grant_type=refresh_token', {
       method: 'POST',
       body: JSON.stringify({ refresh_token: saved.refresh_token })
     })
-    if (!response.ok) throw new Error('refresh_failed')
-    const data = await response.json()
-    if (typeof data.access_token !== 'string' || !data.access_token || !data.user?.email) throw new Error('refresh_failed')
-    const next = {
-      access_token: data.access_token,
-      refresh_token: data.refresh_token,
-      expires_at: data.expires_at,
-      email: data.user.email
-    }
-    localStorage.setItem('nt.browser-session', JSON.stringify(next))
-    return next
   } catch {
-    try { localStorage.removeItem('nt.browser-session') } catch {}
-    return null
+    return saved
   }
+  if (!response.ok) {
+    if (response.status === 400 || response.status === 401) return clearSessionIfUnchanged(saved)
+    return saved
+  }
+  const data = await response.json().catch(() => null)
+  if (!data || typeof data.access_token !== 'string' || !data.access_token || !data.user?.email || typeof data.refresh_token !== 'string' || !data.refresh_token) return saved
+  const next = {
+    access_token: data.access_token,
+    refresh_token: data.refresh_token,
+    expires_at: data.expires_at,
+    email: data.user.email
+  }
+  try { localStorage.setItem('nt.browser-session', JSON.stringify(next)) } catch {}
+  return next
 }
 
 async function handToDesktop(token, launchState, launchPort) {
