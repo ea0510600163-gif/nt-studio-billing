@@ -43,6 +43,7 @@ const challenge = fragment.get('challenge')
 const state = fragment.get('state')
 const desktop = /^[A-Za-z0-9_-]{43}$/.test(challenge ?? '') && /^[A-Za-z0-9_-]{24,128}$/.test(state ?? '') ? { challenge, state } : null
 const loopback = desktop && /^\d{2,5}$/.test(fragment.get('port') ?? '') ? fragment.get('port') : null
+const launch = !desktop && fragment.get('desktop') === '1' && /^[A-Za-z0-9_-]{24,128}$/.test(state ?? '') && /^\d{2,5}$/.test(fragment.get('port') ?? '') ? { state, port: fragment.get('port') } : null
 const planQuery = address.searchParams.get('plan')
 const wantedPlan = /^(starter|plus|pro)$/.test(planQuery ?? '') ? planQuery : null
 const code = address.searchParams.get('code')
@@ -108,6 +109,10 @@ async function prepareFlow() {
   } else {
     pending.verifier = base64url(crypto.getRandomValues(new Uint8Array(32)))
     pending.challenge = base64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pending.verifier))))
+  }
+  if (launch) {
+    pending.launchState = launch.state
+    pending.launchPort = launch.port
   }
   localStorage.setItem(storeKey, JSON.stringify(pending))
   return pending.challenge
@@ -223,6 +228,7 @@ async function finishSignIn() {
       email: data.user.email
     }))
   } catch {}
+  if (pending.launchState && pending.launchPort && await handToDesktop(session, pending.launchState, pending.launchPort)) return
   pendingPlan = pending.plan
   actions.hidden = false
   continuePlan.hidden = !pendingPlan
@@ -291,6 +297,27 @@ async function restoreSession() {
   }
 }
 
+async function handToDesktop(token, launchState, launchPort) {
+  try {
+    const response = await fetch(SUPABASE_URL + '/rest/v1/rpc/create_account_bridge_ticket', {
+      method: 'POST',
+      headers: { apikey: PUBLISHABLE_KEY, authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+      body: '{}',
+      signal: AbortSignal.timeout(10000)
+    })
+    const ticket = await response.json().catch(() => null)
+    if (!response.ok || !/^[a-f0-9]{64}$/.test(ticket ?? '')) return false
+    const params = new URLSearchParams({ ticket, state: launchState })
+    localStorage.removeItem(storeKey)
+    actions.hidden = false
+    announce('desktopReady')
+    setTimeout(() => location.assign('http://127.0.0.1:' + launchPort + '/?' + params), 900)
+    return true
+  } catch {
+    return false
+  }
+}
+
 async function init() {
   if (!AUTH_ENABLED) {
     announce('unavailable')
@@ -300,18 +327,22 @@ async function init() {
     const restored = await restoreSession()
     if (restored) {
       session = restored.access_token
-      options.hidden = true
-      actions.hidden = false
-      announce('alreadySignedIn')
-      if (wantedPlan) {
-        pendingPlan = wantedPlan
-        continuePlan.hidden = false
-        openWeb.hidden = false
-        continuePlan.click()
+      if (launch) {
+        if (await handToDesktop(session, launch.state, launch.port)) return
       } else {
-        location.replace(new URL('./demo/', location.href).href)
+        options.hidden = true
+        actions.hidden = false
+        announce('alreadySignedIn')
+        if (wantedPlan) {
+          pendingPlan = wantedPlan
+          continuePlan.hidden = false
+          openWeb.hidden = false
+          continuePlan.click()
+        } else {
+          location.replace(new URL('./demo/', location.href).href)
+        }
+        return
       }
-      return
     }
   }
   if (incomingError) {

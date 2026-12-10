@@ -731,7 +731,7 @@ function AccountGate({ children }) {
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mx-auto w-full max-w-[440px] shrink-0 px-6 pb-10", children: [
       (failed || account?.error) && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { role: "alert", className: "mb-3 text-center t-sm text-coral", children: L(lang, "تعذّر الاتصال بالحساب. تحقق من اتصال الإنترنت وأعد المحاولة.", "Could not connect to your account. Check your connection and try again.") }),
-      account?.pending && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { role: "status", className: "mb-3 text-center t-sm text-mute", children: L(lang, "أكمل تسجيل الدخول في المتصفح ثم اختر فتح Pilot.", "Complete sign-in in your browser, then choose Open Pilot.") }),
+      account?.pending && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { role: "status", className: "mb-3 text-center t-sm text-mute", children: L(lang, "أكمل تسجيل الدخول في المتصفح وسيفتح Pilot تلقائيًا.", "Complete sign-in in your browser and Pilot will open automatically.") }),
       account?.lastEmail && /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { role: "status", className: "mb-3 flex items-center justify-center gap-2 text-center t-sm text-mute", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface t-xs font-bold text-ink", "aria-hidden": "true", children: account.lastEmail.charAt(0).toUpperCase() }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { dir: "ltr", className: "max-w-[240px] truncate", children: account.lastEmail }),

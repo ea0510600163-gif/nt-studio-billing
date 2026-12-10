@@ -146,8 +146,12 @@ function HudOverlay() {
   reactExports.useLayoutEffect(() => {
     const element = panel.current;
     if (!element) return;
+    let lastH = -1;
     const resize = () => {
-      void hud.setPanelHeight(element.offsetHeight);
+      const h = element.offsetHeight;
+      if (h === lastH) return;
+      lastH = h;
+      void hud.setPanelHeight(h);
     };
     resize();
     const observer = new ResizeObserver(resize);
@@ -161,7 +165,17 @@ function HudOverlay() {
       hovered = next;
       void hud.setInteractive(next);
     };
-    const move = (e) => hit(dragging.current || !!document.elementFromPoint(e.clientX, e.clientY)?.closest("button, .pet-glass"));
+    let raf = 0;
+    let pending = null;
+    const move = (e) => {
+      pending = { x: e.clientX, y: e.clientY };
+      if (raf) return;
+      raf = window.requestAnimationFrame(() => {
+        raf = 0;
+        if (!pending) return;
+        hit(dragging.current || !!document.elementFromPoint(pending.x, pending.y)?.closest("button, .pet-glass"));
+      });
+    };
     const leave = () => {
       if (!dragging.current) hit(false);
     };
@@ -175,6 +189,7 @@ function HudOverlay() {
     window.addEventListener("blur", release2);
     document.addEventListener("mouseleave", leave);
     return () => {
+      if (raf) window.cancelAnimationFrame(raf);
       window.removeEventListener("mousemove", move);
       window.removeEventListener("blur", release2);
       document.removeEventListener("mouseleave", leave);
