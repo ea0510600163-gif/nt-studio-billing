@@ -1,5 +1,5 @@
 import { r as reactExports, j as jsxRuntimeExports, c as clientExports } from "./vendor-react-DK49IUex.js";
-import { t as toolMeta, r as robotPose, s as statusMeta, R as ROBOT_POSE_IMAGES, a as ROBOT_DIRECTIONAL, L } from "./styles-C2kiv-Xr.js";
+import { t as toolMeta, r as robotPose, s as statusMeta, R as ROBOT_POSE_IMAGES, a as ROBOT_DIRECTIONAL, L } from "./styles-DEEgnYuE.js";
 import { P as Play, a as Pause, B as Bot, H as Hand, M as Maximize2, S as Square, E as EyeOff, b as Power, c as Settings, C as ChevronUp, d as ChevronDown, e as Send } from "./vendor-icons-BX-llzqB.js";
 const tips = {
   pointer: { x: 42, y: -2 },

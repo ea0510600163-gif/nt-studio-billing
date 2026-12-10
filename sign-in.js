@@ -26,6 +26,7 @@ const copy = {
   exchange: ['جارٍ تأكيد تسجيل الدخول…', 'Confirming sign-in…'],
   desktopReady: ['تم التحقق من بريدك. افتح Pilot الآن لإكمال الربط.', 'Email verified. Open Pilot now to finish connecting.'],
   signedIn: ['تم تسجيل الدخول بنجاح. أهلًا بك في Pilot!', 'Signed in successfully. Welcome to Pilot!'],
+  alreadySignedIn: ['أنت مسجل بالفعل على هذا الجهاز. ندخّلك إلى حسابك مباشرة…', 'You are already signed in on this device. Taking you straight to your account…'],
   welcomeGranted: ['أهلاً بك في Pilot! حصلت على 100 كريديت مجاناً للبدء — موجودة الآن في حسابك داخل التطبيق ونسخة الويب.', 'Welcome to Pilot! You received 100 free credits to get started — they are in your account now, in the app and on the web.'],
   openWeb: ['فتح نسخة الويب', 'Open web app'],
   open: ['فتح Pilot', 'Open Pilot'],
@@ -254,10 +255,64 @@ continuePlan.addEventListener('click', async () => {
   }
 })
 
+function readBrowserSession() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('nt.browser-session'))
+    return saved && typeof saved.access_token === 'string' && saved.access_token ? saved : null
+  } catch {
+    return null
+  }
+}
+
+async function restoreSession() {
+  const saved = readBrowserSession()
+  if (!saved) return null
+  if (Number(saved.expires_at) * 1000 > Date.now() + 60000) return saved
+  if (typeof saved.refresh_token !== 'string' || !saved.refresh_token) return null
+  try {
+    const response = await authFetch('token?grant_type=refresh_token', {
+      method: 'POST',
+      body: JSON.stringify({ refresh_token: saved.refresh_token })
+    })
+    if (!response.ok) throw new Error('refresh_failed')
+    const data = await response.json()
+    if (typeof data.access_token !== 'string' || !data.access_token || !data.user?.email) throw new Error('refresh_failed')
+    const next = {
+      access_token: data.access_token,
+      refresh_token: data.refresh_token,
+      expires_at: data.expires_at,
+      email: data.user.email
+    }
+    localStorage.setItem('nt.browser-session', JSON.stringify(next))
+    return next
+  } catch {
+    try { localStorage.removeItem('nt.browser-session') } catch {}
+    return null
+  }
+}
+
 async function init() {
   if (!AUTH_ENABLED) {
     announce('unavailable')
     return
+  }
+  if (!desktop && !code && !incomingError) {
+    const restored = await restoreSession()
+    if (restored) {
+      session = restored.access_token
+      options.hidden = true
+      actions.hidden = false
+      announce('alreadySignedIn')
+      if (wantedPlan) {
+        pendingPlan = wantedPlan
+        continuePlan.hidden = false
+        openWeb.hidden = false
+        continuePlan.click()
+      } else {
+        location.replace(new URL('./demo/', location.href).href)
+      }
+      return
+    }
   }
   if (incomingError) {
     localStorage.removeItem(storeKey)

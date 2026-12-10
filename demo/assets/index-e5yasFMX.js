@@ -1,6 +1,6 @@
 const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./vendor-highlight-DYIHA3-D.js","./vendor-react-DK49IUex.js"])))=>i.map(i=>d[i]);
 import { R as React, r as reactExports, j as jsxRuntimeExports, c as clientExports } from "./vendor-react-DK49IUex.js";
-import { i as isEnglish, b as LANG_KEY, c as storedLang, L, t as toolMeta, C as CATS, p as parseSearchSources, s as statusMeta, r as robotPose, f as formatElapsed, R as ROBOT_POSE_IMAGES } from "./styles-C2kiv-Xr.js";
+import { i as isEnglish, b as LANG_KEY, c as storedLang, L, t as toolMeta, C as CATS, p as parseSearchSources, s as statusMeta, r as robotPose, f as formatElapsed, R as ROBOT_POSE_IMAGES } from "./styles-DEEgnYuE.js";
 import { f as Minus, X, L as LoaderCircle, g as Sparkles, d as ChevronDown, T as TriangleAlert, h as ShieldCheck, i as ShieldOff, j as ListChecks, k as Circle, l as Check, F as FolderKanban, m as Search, n as Plus, R as RotateCcw, o as FolderOpen, p as FileText, q as SquareTerminal, W as WandSparkles, I as ImagePlus, r as FilePlus2, s as FolderPlus, t as ChevronLeft, u as Plug, U as Upload, v as Settings2, S as Square, w as SendHorizontal, x as Brain, Z as Zap, y as Compass, z as CodeXml, A as Copy, D as CircleAlert, G as Info, J as RefreshCw, B as Bot, K as PanelLeftClose, N as PanelLeftOpen, O as MessageSquarePlus, Q as Layers, V as ArrowDown, Y as CircleStop, _ as OctagonX, $ as MessageSquare, c as Settings, a0 as Sun, a1 as Moon, a2 as MonitorPlay, a3 as ScrollText, a4 as Unplug, a5 as ShieldAlert, a6 as Trash2, a7 as Cpu, a8 as ExternalLink, a9 as Laptop, aa as Link2, ab as Boxes, ac as Pencil, ad as Eye, ae as FilePen, af as Wallet, ag as KeyRound, ah as Palette, ai as Monitor, aj as Languages, ak as Gauge, al as CreditCard, am as ChevronRight, an as File, ao as Folder, ap as CircleCheck, aq as Crosshair, P as Play, a as Pause, H as Hand, ar as Minimize2, as as Activity, at as Smartphone, au as Tablet, av as LogOut, aw as LayoutPanelLeft, ax as PanelLeft, ay as History } from "./vendor-icons-BX-llzqB.js";
 import { x as xtermExports, a as addonFitExports } from "./vendor-xterm-CW3VPUu9.js";
 const createStoreImpl = (createState) => {
@@ -687,7 +687,15 @@ function AccountGate({ children }) {
     void window.nt.account.state().then((value) => {
       if (!changed) setAccount(value);
     }).catch(() => {
-      if (!changed) setFailed(true);
+      if (changed) return;
+      setTimeout(() => {
+        if (changed) return;
+        void window.nt.account.state().then((value) => {
+          if (!changed) setAccount(value);
+        }).catch(() => {
+          if (!changed) setFailed(true);
+        });
+      }, 900);
     });
     return off;
   }, []);
@@ -6264,19 +6272,25 @@ function SubscriptionTab() {
         L(lang, "اختيار Starter", "Choose Starter")
       ] })
     ] }),
-    account?.authenticated && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "set-stack mt-4", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "set-label", htmlFor: "license-key", children: L(lang, "تفعيل شراء Gumroad", "Activate a Gumroad purchase") }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "set-hint", children: L(lang, "أدخل مفتاح الترخيص الظاهر في إيصال الشراء. يجب أن يطابق البريد المسجل في حسابك.", "Enter the license key from your receipt. Its purchase email must match your account email.") })
+    account?.authenticated && /* @__PURE__ */ jsxRuntimeExports.jsxs("details", { className: "provider-details mt-4", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("summary", { children: [
+        L(lang, "لديّ مفتاح ترخيص من Gumroad", "I have a Gumroad license key"),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronDown, { size: 16 })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap gap-2", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "license-key", dir: "ltr", autoComplete: "off", className: "field mono min-w-0 flex-1", value: licenseKey, maxLength: 64, onChange: (e) => setLicenseKey(e.target.value), placeholder: L(lang, "مفتاح الترخيص", "License key") }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "btn btn-brass", disabled: licenseBusy || !/^[A-Za-z0-9-]{8,64}$/.test(licenseKey.trim()), onClick: () => void activateLicense(), children: [
-          licenseBusy ? /* @__PURE__ */ jsxRuntimeExports.jsx(LoaderCircle, { size: 14, className: "spin" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(KeyRound, { size: 14 }),
-          L(lang, "تفعيل", "Activate")
-        ] })
-      ] }),
-      licenseNotice && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { role: licenseFailure ? "alert" : "status", className: `set-hint ${licenseFailure ? "text-coral" : "text-jade"}`, children: licenseNotice })
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "provider-details-body", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "set-label", htmlFor: "license-key", children: L(lang, "تفعيل شراء Gumroad", "Activate a Gumroad purchase") }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "set-hint", children: L(lang, "استخدمه فقط إذا اشتريت ولم يصل الرصيد بعد: أدخل مفتاح الترخيص من إيصال الشراء، ويجب أن يطابق بريد الشراء بريد حسابك. عادة يصل الرصيد تلقائيًا بعد تأكيد الدفعة.", "Use this only if you bought a plan and the credits have not arrived: enter the license key from your receipt; the purchase email must match your account email. Credits normally arrive automatically once the payment is confirmed.") })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap gap-2", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "license-key", dir: "ltr", autoComplete: "off", className: "field mono min-w-0 flex-1", value: licenseKey, maxLength: 64, onChange: (e) => setLicenseKey(e.target.value), placeholder: L(lang, "مفتاح الترخيص", "License key") }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "btn btn-brass", disabled: licenseBusy || !/^[A-Za-z0-9-]{8,64}$/.test(licenseKey.trim()), onClick: () => void activateLicense(), children: [
+            licenseBusy ? /* @__PURE__ */ jsxRuntimeExports.jsx(LoaderCircle, { size: 14, className: "spin" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(KeyRound, { size: 14 }),
+            L(lang, "تفعيل", "Activate")
+          ] })
+        ] }),
+        licenseNotice && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { role: licenseFailure ? "alert" : "status", className: `set-hint ${licenseFailure ? "text-coral" : "text-jade"}`, children: licenseNotice })
+      ] })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap gap-2 mt-4", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "btn btn-brass", disabled: busy, onClick: () => void refresh(), children: [
@@ -7711,8 +7725,16 @@ function AccountChip() {
   const [loading, setLoading] = reactExports.useState(true);
   const [walletError, setWalletError] = reactExports.useState(false);
   const [signingOut, setSigningOut] = reactExports.useState(false);
+  const [open, setOpen] = reactExports.useState(false);
+  const ref = reactExports.useRef(null);
   const openSettingsTab = useStore((s) => s.openSettingsTab);
   const notify = useStore((s) => s.notify);
+  reactExports.useEffect(() => {
+    const f = (e) => !ref.current?.contains(e.target) && setOpen(false);
+    window.addEventListener("mousedown", f);
+    return () => window.removeEventListener("mousedown", f);
+  }, []);
+  const planLabel = (id) => id === "free" ? L(lang, "مجاني", "Free") : { starter: "Starter", plus: "Plus", pro: "Pro" }[id] ?? id;
   const signOut = async () => {
     setSigningOut(true);
     try {
@@ -7776,15 +7798,51 @@ function AccountChip() {
     };
   }, []);
   if (!account?.authenticated) return null;
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "flex items-center gap-1", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", onClick: () => openSettingsTab("subscription"), "aria-label": L(lang, "الحساب والاشتراك", "Account & subscription"), className: "no-drag flex items-center gap-2 px-3 t-sm text-mute transition-colors hover:text-ink", title: walletError ? L(lang, "تعذّر تحديث الرصيد؛ قد لا تكون البيانات محدثة.", "Could not refresh credits; the balance may be out of date.") : account.email ?? "", children: [
+  const initial = (account.email ?? "?").charAt(0).toUpperCase();
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { ref, className: "no-drag relative flex items-center gap-1", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", onClick: () => setOpen((v) => !v), "aria-haspopup": "menu", "aria-expanded": open, "aria-label": L(lang, "الحساب والاشتراك", "Account & subscription"), className: "flex items-center gap-2 px-3 t-sm text-mute transition-colors hover:text-ink", title: walletError ? L(lang, "تعذّر تحديث الرصيد؛ قد لا تكون البيانات محدثة.", "Could not refresh credits; the balance may be out of date.") : account.email ?? "", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface t-xs font-bold text-ink", "aria-hidden": "true", children: initial }),
       loading ? /* @__PURE__ */ jsxRuntimeExports.jsx(LoaderCircle, { size: 13, className: "spin" }) : walletError ? /* @__PURE__ */ jsxRuntimeExports.jsx(CircleAlert, { size: 13, className: "text-coral" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Wallet, { size: 13 }),
       !loading && wallet && !walletError && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { dir: "ltr", children: wallet.lifetime_access ? "∞" : wallet.available.toLocaleString() }),
       walletError && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: L(lang, "الرصيد غير متاح", "Balance unavailable") }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "max-w-[180px] truncate", dir: "ltr", children: account.email }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronDown, { size: 13, className: `shrink-0 text-faint transition ${open ? "rotate-180" : ""}` }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "sr-only", children: L(lang, "الحساب والرصيد المتاح", "Account and available credits") })
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "no-drag flex h-7 w-7 items-center justify-center text-mute transition-colors hover:text-ink", disabled: signingOut, onClick: () => void signOut(), "aria-label": L(lang, "تسجيل الخروج", "Sign out"), title: L(lang, "تسجيل الخروج", "Sign out"), children: signingOut ? /* @__PURE__ */ jsxRuntimeExports.jsx(LoaderCircle, { size: 13, className: "spin" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(LogOut, { size: 13 }) })
+    open && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pop rise absolute end-0 top-full z-50 mt-[var(--sp-2)] w-72 r-4 p-2", role: "menu", "aria-label": L(lang, "الحساب", "Account"), onKeyDown: (e) => {
+      if (e.key === "Escape") setOpen(false);
+    }, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2.5 px-2.5 py-2", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface t-sm font-bold text-ink", "aria-hidden": "true", children: initial }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "min-w-0", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "block max-w-[190px] truncate t-sm font-semibold text-ink", dir: "ltr", children: account.email }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "block t-xs text-mute", children: wallet && !walletError ? `${planLabel(wallet.plan_id)} · ${wallet.lifetime_access ? "∞" : wallet.available.toLocaleString()} ${L(lang, "كريديت متاح", "credits available")}` : L(lang, "تعذّر تحديث الرصيد", "Balance unavailable") })
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "border-t border-hair pt-1.5", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", role: "menuitem", className: "menu-item flex w-full items-center gap-2.5 r-2 px-2.5 py-2 text-start t-sm", onClick: () => {
+          setOpen(false);
+          void window.nt.account.openCheckout(null).catch(() => notify(lang === "ar" ? "تعذّر فتح صفحة الباقات" : "Could not open the plans page", "error"));
+        }, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(ExternalLink, { size: 15, className: "shrink-0 text-mute" }),
+          L(lang, "عرض الباقات والرصيد", "View plans & balance")
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", role: "menuitem", className: "menu-item flex w-full items-center gap-2.5 r-2 px-2.5 py-2 text-start t-sm", onClick: () => {
+          setOpen(false);
+          openSettingsTab("subscription");
+        }, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Settings, { size: 15, className: "shrink-0 text-mute" }),
+          L(lang, "الإعدادات", "Settings")
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", role: "menuitem", className: "menu-item flex w-full items-center gap-2.5 r-2 px-2.5 py-2 text-start t-sm", disabled: signingOut, onClick: () => {
+          setOpen(false);
+          void signOut();
+        }, children: [
+          signingOut ? /* @__PURE__ */ jsxRuntimeExports.jsx(LoaderCircle, { size: 15, className: "spin shrink-0 text-mute" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(LogOut, { size: 15, className: "shrink-0 text-mute" }),
+          L(lang, "تسجيل الخروج", "Sign out")
+        ] })
+      ] })
+    ] })
   ] });
 }
 function WindowControls() {
