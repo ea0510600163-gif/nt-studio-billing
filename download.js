@@ -1,6 +1,5 @@
 import { siteLanguage } from './site-language.js?v=2'
 import './effects.js?v=2'
-import './direct-download.js?v=1'
 
 siteLanguage({
   title: ['تحميل Pilot لنظام Windows', 'Download Pilot for Windows'],

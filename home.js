@@ -1,6 +1,5 @@
 import { siteLanguage } from './site-language.js?v=2'
 import './effects.js?v=2'
-import './direct-download.js?v=1'
 
 const query = new URLSearchParams(location.search)
 if (query.has('code') || query.has('error') || query.has('error_code')) {
