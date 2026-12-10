@@ -139,6 +139,7 @@ h3 { font-size: 1.05rem; line-height: 1.55; }
 [lang="ar"] h1 { font-size: clamp(1.65rem, 2.8vw, 2.5rem); line-height: 1.55; letter-spacing: 0; }
 [lang="ar"] h2 { font-size: clamp(1.22rem, 1.9vw, 1.68rem); line-height: 1.6; }
 .lede { color: var(--mute); font-size: 1.02rem; line-height: 1.8; max-inline-size: 35rem; }
+.hero-proof { color: var(--faint); font-size: .9rem; }
 .model {
   display: inline-flex; align-items: center; gap: .5rem; justify-self: start;
   border: 1px solid var(--line); border-radius: 999px; background: var(--surface);

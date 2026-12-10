@@ -26,9 +26,9 @@ const copy = {
   exchange: ['جارٍ تأكيد تسجيل الدخول…', 'Confirming sign-in…'],
   desktopReady: ['تم التحقق من بريدك. افتح Pilot الآن لإكمال الربط.', 'Email verified. Open Pilot now to finish connecting.'],
   signedIn: ['تم تسجيل الدخول بنجاح. أهلًا بك في Pilot!', 'Signed in successfully. Welcome to Pilot!'],
-  alreadySignedIn: ['أنت مسجل بالفعل على هذا الجهاز. ندخّلك إلى حسابك مباشرة…', 'You are already signed in on this device. Taking you straight to your account…'],
-  welcomeGranted: ['أهلاً بك في Pilot! حصلت على 100 كريديت مجاناً للبدء — موجودة الآن في حسابك داخل التطبيق ونسخة الويب.', 'Welcome to Pilot! You received 100 free credits to get started — they are in your account now, in the app and on the web.'],
-  openWeb: ['فتح نسخة الويب', 'Open web app'],
+  alreadySignedIn: ['أنت مسجل بالفعل. حمّل Pilot وسيسجل دخولك تلقائيًا بحسابك ورصيدك.', 'You are already signed in. Download Pilot and you will be signed in automatically with your account and credits.'],
+  welcomeGranted: ['أهلاً بك في Pilot! حصلت على 100 كريديت مجاناً للبدء — موجودة الآن في حسابك داخل التطبيق.', 'Welcome to Pilot! You received 100 free credits to get started — they are in your account in the app now.'],
+  openWeb: ['حمّل Pilot الآن', 'Download Pilot now'],
   open: ['فتح Pilot', 'Open Pilot'],
   continue: ['تابع مراجعة الباقة', 'Continue to plan review'],
   opening: ['جارٍ فتح صفحة الدفع بأمان…', 'Opening secure checkout…'],
@@ -349,7 +349,7 @@ async function init() {
           openWeb.hidden = false
           continuePlan.click()
         } else {
-          location.replace(new URL('./demo/', location.href).href)
+          location.replace(new URL('./download.html', location.href).href)
         }
         return
       }
