@@ -203,13 +203,16 @@ const webFiles = () => ({ ...defaultFiles, ...readJSON(FILES_KEY, {}) })
 const saveWebFiles = (files) => writeJSON(FILES_KEY, files)
 
 const CLOUD_SYSTEM = [
-  'You are Madar, the cloud assistant inside Pilot web app.',
-  'You run entirely in the cloud: you have no access to the user device, files, commands, browser or screen. Never claim you opened files or ran commands on their device.',
+  'You are Madar, the cloud agent inside the Pilot web app, in the same role as the Pilot Studio agent on desktop.',
+  'You run entirely in the cloud: you have no access to the user device, local files, commands, browser or screen. Never claim you opened files or ran commands on their device. The files you output appear in the in-app cloud workspace.',
+  'Be decisive: build first, ask rarely. Never answer with clarifying questions when you can reasonably interpret the request.',
+  'If the user sends a topic, a single word, or a start word like "ابدأ", immediately create a complete useful deliverable about it (for a topic, a polished standalone webpage about it). Ask a question only when no sensible default interpretation exists.',
   'Answer in the user language (Arabic by default, RTL friendly).',
-  'When the user asks to create a website, page, app or tool: reply briefly in Arabic, then provide the complete deliverable as fenced code blocks.',
+  'When the user asks to create a website, page, app, tool, recipe or document: reply briefly in Arabic (one or two lines), then provide the complete deliverable as fenced code blocks.',
   'For a website: output ONE complete standalone HTML document in a single ```html block with inline CSS and JS only (no external assets), rich and polished.',
   'For multiple files: output each file in its own fenced block whose info string is the file path, for example ```html:index.html then the content, or ```src/main.js.',
-  'For plain questions: answer directly without code blocks unless code is genuinely helpful.'
+  'For plain questions: answer directly without code blocks unless code is genuinely helpful.',
+  'Keep the text before the code to one or two lines and add nothing after the code blocks.'
 ].join('\n')
 
 const controllers = new Map()
@@ -232,6 +235,64 @@ function extractFiles(text) {
   return { files, clean: clean.trim() }
 }
 
+async function streamChat(sessionId, messages, live) {
+  const token = await ensureToken()
+  if (!token) throw new Error('no_token')
+  const controller = new AbortController()
+  controllers.set(sessionId, controller)
+  try {
+    const response = await fetch(SUPABASE_URL + '/functions/v1/nt-chat', {
+      method: 'POST',
+      headers: { apikey: PUBLISHABLE_KEY, authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        model: 'nt-studio-madar',
+        messages,
+        stream: true,
+        max_tokens: 16000
+      }),
+      signal: controller.signal
+    })
+    if (!response.ok || !response.body) {
+      const body = await response.json().catch(() => null)
+      const err = new Error('chat_http_' + response.status)
+      err.status = response.status
+      err.detail = body?.error
+      throw err
+    }
+    const reader = response.body.getReader()
+    const decoder = new TextDecoder()
+    let buffer = ''
+    let full = ''
+    for (;;) {
+      const { done: streamDone, value } = await reader.read()
+      if (streamDone) break
+      buffer += decoder.decode(value, { stream: true })
+      let idx = buffer.indexOf('\n')
+      while (idx >= 0) {
+        const line = buffer.slice(0, idx).trim()
+        buffer = buffer.slice(idx + 1)
+        if (line.startsWith('data:')) {
+          const raw = line.slice(5).trim()
+          if (raw && raw !== '[DONE]') {
+            try {
+              const parsed = JSON.parse(raw)
+              const delta = parsed.choices?.[0]?.delta
+              if (typeof delta?.content === 'string' && delta.content) {
+                full += delta.content
+                if (live) emit('agent:event', { t: 'text_delta', sessionId, text: delta.content })
+              }
+            } catch {}
+          }
+        }
+        idx = buffer.indexOf('\n')
+      }
+    }
+    return full
+  } finally {
+    controllers.delete(sessionId)
+  }
+}
+
 async function cloudReply(sessionId, text) {
   emit('agent:event', { t: 'status', sessionId, phase: 'thinking' })
   const done = (message) => {
@@ -248,60 +309,34 @@ async function cloudReply(sessionId, text) {
   if (typeof text === 'string' && text.trim()) history.push({ role: 'user', content: text })
   histories[sessionId] = history.slice(-30)
   saveHistories()
-  const controller = new AbortController()
-  controllers.set(sessionId, controller)
+  const userText = typeof text === 'string' ? text : ''
+  const wantsDeliverable = !!userText.trim() && (/اصنع|ابني|صمم|أنشئ|اعمل|حوّل|صفحة|موقع|تطبيق|لعبة|أداة|وصفة|create|build|make|design|generate|website|webpage|app|tool|recipe/i.test(userText) || userText.trim().split(/\s+/).filter(Boolean).length <= 3)
   let full = ''
   try {
-    const response = await fetch(SUPABASE_URL + '/functions/v1/nt-chat', {
-      method: 'POST',
-      headers: { apikey: PUBLISHABLE_KEY, authorization: 'Bearer ' + token, 'content-type': 'application/json' },
-      body: JSON.stringify({
-        model: 'nt-studio-madar',
-        messages: [{ role: 'system', content: CLOUD_SYSTEM }, ...histories[sessionId]],
-        stream: true,
-        max_tokens: 16000
-      }),
-      signal: controller.signal
-    })
-    if (!response.ok || !response.body) {
-      const body = await response.json().catch(() => null)
-      if (response.status === 402) done('نفد رصيدك. اشترك في إحدى الباقات من زر الاشتراك لمتابعة استخدام نموذج مدار.')
-      else if (response.status === 401) done('انتهت جلستك. سجّل الدخول مجدداً من زر الحساب ثم أعد المحاولة.')
-      else done('تعذّر الوصول إلى نموذج مدار الآن (' + (body?.error ?? response.status) + '). حاول بعد قليل.')
-      return
-    }
-    const reader = response.body.getReader()
-    const decoder = new TextDecoder()
-    let buffer = ''
-    for (;;) {
-      const { done: streamDone, value } = await reader.read()
-      if (streamDone) break
-      buffer += decoder.decode(value, { stream: true })
-      let idx = buffer.indexOf('\n')
-      while (idx >= 0) {
-        const line = buffer.slice(0, idx).trim()
-        buffer = buffer.slice(idx + 1)
-        if (line.startsWith('data:')) {
-          const raw = line.slice(5).trim()
-          if (raw && raw !== '[DONE]') {
-            try {
-              const parsed = JSON.parse(raw)
-              const delta = parsed.choices?.[0]?.delta
-              if (typeof delta?.content === 'string') full += delta.content
-            } catch {}
-          }
-        }
-        idx = buffer.indexOf('\n')
-      }
-    }
-    if (!full.trim()) throw new Error('empty_reply')
+    full = await streamChat(sessionId, [{ role: 'system', content: CLOUD_SYSTEM }, ...histories[sessionId]], true)
   } catch (e) {
-    controllers.delete(sessionId)
-    done(e?.name === 'AbortError' ? 'تم إيقاف الرد.' : 'حدث خطأ أثناء الاتصال بنموذج مدار. تحقق من الاتصال وحاول مجدداً.')
+    if (e?.name === 'AbortError') done('تم إيقاف الرد.')
+    else if (e?.message === 'no_token') done('سجّل الدخول أولاً لاستخدام مساعد Pilot السحابي — رصيدك المجاني بانتظارك بعد الدخول.')
+    else if (e?.status === 402) done('نفد رصيدك. اشترك في إحدى الباقات من زر الاشتراك لمتابعة استخدام نموذج مدار.')
+    else if (e?.status === 401) done('انتهت جلستك. سجّل الدخول مجدداً من زر الحساب ثم أعد المحاولة.')
+    else done('تعذّر الوصول إلى نموذج مدار الآن (' + (e?.detail ?? e?.status ?? 'network') + '). حاول بعد قليل.')
     return
   }
-  controllers.delete(sessionId)
-  const { files, clean } = extractFiles(full)
+  if (!full.trim()) {
+    done('حدث خطأ أثناء الاتصال بنموذج مدار. تحقق من الاتصال وحاول مجدداً.')
+    return
+  }
+  let finalText = full
+  if (wantsDeliverable && !full.includes('```')) {
+    try {
+      const converted = await streamChat(sessionId, [{ role: 'system', content: CLOUD_SYSTEM }, ...histories[sessionId], { role: 'assistant', content: full }, { role: 'user', content: 'Convert your previous answer into complete deliverable files now. Output ONLY fenced code blocks whose info string is the file path (for example ```html:index.html), with no explanations before or after.' }], false)
+      if (converted.includes('```')) {
+        finalText = converted
+        emit('agent:event', { t: 'text_reset', sessionId })
+      }
+    } catch {}
+  }
+  const { files, clean } = extractFiles(finalText)
   if (files.length) {
     const stored = readJSON(FILES_KEY, {})
     for (const file of files) {
@@ -319,13 +354,15 @@ async function cloudReply(sessionId, text) {
       } catch {}
     }
   }
-  histories[sessionId] = [...histories[sessionId], { role: 'assistant', content: full }].slice(-30)
+  histories[sessionId] = [...histories[sessionId], { role: 'assistant', content: finalText }].slice(-30)
   saveHistories()
-  emit('agent:event', { t: 'text_reset', sessionId })
-  const chunks = []
-  for (let i = 0; i < clean.length; i += 24) chunks.push(clean.slice(i, i + 24))
-  if (!chunks.length) chunks.push(clean || full)
-  for (const chunk of chunks) emit('agent:event', { t: 'text_delta', sessionId, text: chunk })
+  if (files.length) {
+    emit('agent:event', { t: 'text_reset', sessionId })
+    const chunks = []
+    for (let i = 0; i < clean.length; i += 24) chunks.push(clean.slice(i, i + 24))
+    if (!chunks.length) chunks.push('تم إنشاء الملفات في مساحة العمل.')
+    for (const chunk of chunks) emit('agent:event', { t: 'text_delta', sessionId, text: chunk })
+  }
   emit('agent:event', {
     t: 'usage',
     sessionId,
@@ -334,7 +371,7 @@ async function cloudReply(sessionId, text) {
     step: 1,
     cost: 0
   })
-  emit('agent:event', { t: 'assistant_done', sessionId, text: clean || full })
+  emit('agent:event', { t: 'assistant_done', sessionId, text: files.length ? (clean || 'تم إنشاء الملفات في مساحة العمل.') : finalText })
   emit('agent:event', { t: 'status', sessionId, phase: 'idle' })
   emit('agent:event', { t: 'run_end', sessionId, reason: 'done' })
   void fetchWallet().catch(() => {})
